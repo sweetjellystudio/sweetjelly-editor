@@ -7,6 +7,11 @@ namespace SWeetJelly.Editor
     [CustomPropertyDrawer(typeof(ToggleAttribute))]
     public class ToggleDrawer : PropertyDrawer
     {
+        public override UnityEngine.UIElements.VisualElement CreatePropertyGUI(SerializedProperty property)
+        {
+            return NativePropertyControls.Create(property, property.displayName, fieldInfo, true);
+        }
+
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
             EditorGUI.BeginProperty(position, label, property);

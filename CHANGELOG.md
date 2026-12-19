@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v2.1.0
+
+* [Added] UI Toolkit `BaseInspector`, `SearchableListElement`, `InlineEditorElement` and `ValidationElement`, with a List Showcase sample and [migration guide](Documentation~/toolkit-inspectors.md).
+* [Changed] Render supported property and decorator drawers, label sizing, indentation and asset previews with UI Toolkit. Range fields include numeric inputs.
+* [Deprecated] `SweetJellyEditor` and `GUIRenderer` for new extensions. Existing IMGUI entry points continue to work.
+
 ## v2.0.0
 
 * [Changed] Require Unity 6.3 LTS, Utils 2.0.0 and uGUI 2.0.0; retain TMP tooling and the root MIT license.

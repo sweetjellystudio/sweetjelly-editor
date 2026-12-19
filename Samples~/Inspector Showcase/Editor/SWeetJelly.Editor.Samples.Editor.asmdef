@@ -1,0 +1,6 @@
+{
+  "name": "SWeetJelly.Editor.Samples.Editor",
+  "references": ["SWeetJelly.Editor", "SWeetJelly.Editor.Samples"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

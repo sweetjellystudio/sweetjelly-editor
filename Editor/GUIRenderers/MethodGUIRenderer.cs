@@ -43,7 +43,7 @@ namespace SWeetJelly.Editor
             {
                 InspectorReflection.Method(method.DeclaringType, method.Name, attribute.Params);
                 if (string.IsNullOrEmpty(attribute.VisabilityConditionName)) return;
-                var values = editor.targets.Select(root => InspectorReflection.Condition(ownerPath == null ? explicitTarget == editor.target ? root : explicitTarget : InspectorReflection.Value(root, ownerPath), attribute.VisabilityConditionName) ^ (attribute.VisibilityOption == ButtonVisibility.HideIf)).ToArray();
+                var values = editor.targets.Select(root => InspectorReflection.Condition(ownerPath == null ? ReferenceEquals(explicitTarget, editor.target) ? root : explicitTarget : InspectorReflection.Value(root, ownerPath), attribute.VisabilityConditionName) ^ (attribute.VisibilityOption == ButtonVisibility.HideIf)).ToArray();
                 bool mixed = values.Any(value => value != values[0]);
                 IsVisible = mixed || values[0]; enabled = !mixed;
             }

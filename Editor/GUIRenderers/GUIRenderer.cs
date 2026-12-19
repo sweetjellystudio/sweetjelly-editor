@@ -1,10 +1,12 @@
 namespace SWeetJelly.Editor
 {
     using SWeetJelly.Editor.Attributes;
+    /// <summary>Legacy IMGUI renderer. Compose VisualElements in BaseInspector instead.</summary>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
     public abstract class GUIRenderer
     {
-        public const int ORDER_NON_SERIALIZED = -1;
-        public const int ORDER_METHOD = 10000;
+        public const int ORDER_NON_SERIALIZED = InspectorOrder.NonSerialized;
+        public const int ORDER_METHOD = InspectorOrder.Method;
         public const int ORDER_HELP_BUTTON = 11000;
 
         public int Order {get; protected set;}

@@ -8,9 +8,13 @@ This package supplies Inspector annotations, Editor rendering helpers and asset 
 
 `SWeetJelly.Editor` is restricted to the Editor platform. It references Attributes, Unity.TextMeshPro and Utils. uGUI supplies TMP in Unity 6.3. Utils supplies collection helpers. Dependencies are declared in package.json; a consumer using Git packages must also provide a Git URL for Utils in its own manifest.
 
-`InspectorReflection` resolves inherited fields, nested owners, list/array paths and valid method overloads, and owns multi-object action invocation with Undo/prefab recording. `NativeInspector` composes UI Toolkit fields, conditions, tabs, groups and actions. `NativePropertyControls` adapts supported property types. Exact legacy IMGUI sizing and asset preview behavior can use individual compatibility leaves; the default Inspector is not a wrapper around the old Inspector.
+`InspectorReflection` resolves inherited fields, nested owners, list/array paths and valid method overloads, and owns multi-object action invocation with Undo/prefab recording. `NativeInspector` composes UI Toolkit fields, conditions, tabs, groups and actions. `NativePropertyControls` supplies the built-in fields and property drawers with native label sizing, indentation and previews.
 
 ##  Consumption and extension
+
+[BaseInspector](Documentation~/toolkit-inspectors.md) provides a UITK-only extension path. Its default body uses the same field and action pipeline as the fallback Inspector. Consumers can replace one field or compose their own layout. The old IMGUI extension path is deprecated under [ADR 0002](docs/adr/0002-toolkit-inspector-extensions.md).
+
+`SearchableListElement` retains serialized indices during filtering and applies structural changes to one owner at a time. Consumers supply row titles, defaults and validation. `ValidationElement` displays a caller-owned issue. `InlineEditorElement` owns the nested SerializedObject only while expanded and attached. It releases bindings on collapse, detachment and reference changes. The containing Editor owns the outer SerializedObject. Runtime assemblies have no dependency on these elements.
 
 Fallback custom Editors for MonoBehaviour and ScriptableObject provide the native default. A consumer's specific custom Editor takes priority. Deriving from `SweetJellyEditor` retains the IMGUI lifecycle, `OnInspectorGUI`, protected script visibility and existing public helper methods. `GUIRenderer` and drawer contracts remain available. Custom group/condition/meta annotations select the IMGUI compatibility path; ordinary external PropertyDrawers remain Unity's responsibility.
 

@@ -10,9 +10,16 @@ using UnityEngine.UIElements;
 
 namespace SWeetJelly.Editor
 {
+    internal static class InspectorOrder
+    {
+        internal const int NonSerialized = -1;
+        internal const int Method = 10000;
+    }
+
     internal sealed class NativeInspector
     {
-        private readonly SweetJellyEditor editor;
+        private readonly UnityEditor.Editor editor;
+        private Func<SerializedProperty, VisualElement> createField;
         private readonly VisualElement root = new VisualElement { name = "sweetJellyInspector" };
         private readonly List<Action> refreshers = new List<Action>();
         private readonly HashSet<string> diagnostics = new HashSet<string>();
@@ -23,7 +30,7 @@ namespace SWeetJelly.Editor
         private readonly VisualElement tabBar = new VisualElement();
         private string selectedTab;
 
-        internal NativeInspector(SweetJellyEditor editor) { this.editor = editor; }
+        internal NativeInspector(UnityEditor.Editor editor) { this.editor = editor; }
 
         internal static VisualElement Create(SweetJellyEditor editor)
         {
@@ -35,10 +42,11 @@ namespace SWeetJelly.Editor
             return customMetadata ? new IMGUIContainer(editor.OnInspectorGUI) : new NativeInspector(editor).Build();
         }
 
-        internal VisualElement Build()
+        internal VisualElement Build(string[] excluded = null, Func<SerializedProperty, VisualElement> customize = null)
         {
-            var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>("Packages/com.sweetjelly.editor/Editor/NativeInspector.uss");
-            if (sheet != null) root.styleSheets.Add(sheet);
+            createField = customize;
+            if (editor is BaseInspector) root.name = "sweetJellyFields";
+            else BaseInspector.ApplyStyles(root);
             root.AddToClassList("sj-inspector");
             tabBar.AddToClassList("sj-horizontal");
             root.Add(common);
@@ -50,6 +58,7 @@ namespace SWeetJelly.Editor
                 while (iterator.NextVisible(enter))
                 {
                     enter = false;
+                    if (excluded != null && Array.IndexOf(excluded, iterator.propertyPath) >= 0) continue;
                     if (iterator.name == "m_Script")
                     {
                         if (editor.target.GetType().GetCustomAttribute<HideScriptFieldAttribute>(true) == null)
@@ -68,7 +77,7 @@ namespace SWeetJelly.Editor
             var names = new HashSet<string>();
             foreach (var type in InspectorReflection.Hierarchy(editor.target.GetType()))
             {
-                foreach (var method in type.GetMethods(InspectorReflection.Flags).OrderBy(m => m.GetCustomAttribute<OrderAttribute>()?.Order ?? GUIRenderer.ORDER_METHOD))
+                foreach (var method in type.GetMethods(InspectorReflection.Flags).OrderBy(m => m.GetCustomAttribute<OrderAttribute>()?.Order ?? InspectorOrder.Method))
                 {
                     foreach (var button in method.GetCustomAttributes<ButtonAttribute>(true))
                     {
@@ -103,7 +112,7 @@ namespace SWeetJelly.Editor
         private void AddReadOnly(MemberInfo member, Func<object> read)
         {
             var label = new Label();
-            label.userData = member.GetCustomAttribute<OrderAttribute>()?.Order ?? GUIRenderer.ORDER_NON_SERIALIZED;
+            label.userData = member.GetCustomAttribute<OrderAttribute>()?.Order ?? InspectorOrder.NonSerialized;
             label.AddToClassList("sj-readonly");
             Container(member).Add(label);
             refreshers.Add(() =>
@@ -165,7 +174,7 @@ namespace SWeetJelly.Editor
             row.AddToClassList("sj-horizontal");
             wrapper.Add(row);
             bool editedHere = false;
-            var input = NativePropertyControls.Create(property.Copy(), label, field, () => editedHere = true);
+            var input = createField?.Invoke(property.Copy()) ?? NativePropertyControls.Create(property.Copy(), label, field);
             row.Add(input);
             var inline = field?.GetCustomAttribute<InlineButtonAttribute>();
             if (inline != null)
@@ -285,7 +294,7 @@ namespace SWeetJelly.Editor
         {
             string actionPath = ownerPath == null ? null : ownerPath + ".__action";
             var button = new Button(() => Action(actionPath, method.Name, attribute.Params))
-            { text = string.IsNullOrEmpty(attribute.Title) ? method.Name : attribute.Title, name = "button-" + (ownerPath == null ? "" : ownerPath + ".") + method.Name, userData = method.GetCustomAttribute<OrderAttribute>()?.Order ?? GUIRenderer.ORDER_METHOD };
+            { text = string.IsNullOrEmpty(attribute.Title) ? method.Name : attribute.Title, name = "button-" + (ownerPath == null ? "" : ownerPath + ".") + method.Name, userData = method.GetCustomAttribute<OrderAttribute>()?.Order ?? InspectorOrder.Method };
             Container(method, inheritedParent).Add(button);
             refreshers.Add(() =>
             {
