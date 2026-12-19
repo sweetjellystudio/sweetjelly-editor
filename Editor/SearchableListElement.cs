@@ -208,7 +208,7 @@ namespace SWeetJelly.Editor
                 else if (initialize == null) throw new InvalidOperationException("Provide an initializer for " + path);
                 initialize?.Invoke(item);
                 return index;
-            });
+            }, usesRowIndex: false);
         }
 
         private void Move(int index, int delta)
@@ -234,12 +234,17 @@ namespace SWeetJelly.Editor
             });
         }
 
-        private void Edit(Func<SerializedProperty, int> change)
+        private void Edit(Func<SerializedProperty, int> change, bool usesRowIndex = true)
         {
             if (!owner.targetObject) return;
             using var edit = new SerializedObject(owner.targetObject);
             using var collection = edit.FindProperty(path);
-            if (collection == null || collection.arraySize != entries.Count) { Refresh(); return; }
+            // After Undo the view can lag behind. Only append can safely ignore stale row indices.
+            if (collection == null || (usesRowIndex && collection.arraySize != entries.Count))
+            {
+                Refresh();
+                return;
+            }
             int selected = change(collection);
             if (expanded >= 0) entries[expanded].value = false;
             Undo.IncrementCurrentGroup();

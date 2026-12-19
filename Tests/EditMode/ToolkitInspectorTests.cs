@@ -88,7 +88,7 @@ namespace SWeetJelly.Editor.Tests
             for (int i = 0; i < 5; i++) yield return null;
         }
 
-        private static IEnumerator Press(Button button)
+        private static void Submit(Button button)
         {
             Assert.That(button.enabledInHierarchy, Is.True, button.name);
             using (var submit = NavigationSubmitEvent.GetPooled())
@@ -96,8 +96,27 @@ namespace SWeetJelly.Editor.Tests
                 submit.target = button;
                 button.SendEvent(submit);
             }
+        }
+
+        private static IEnumerator Press(Button button)
+        {
+            Submit(button);
             for (int i = 0; i < 8; i++) yield return null;
         }
+
+        private static IEnumerator WaitFor(Func<bool> ready, string failure)
+        {
+            double deadline = EditorApplication.timeSinceStartup + 2;
+            while (!ready())
+            {
+                if (EditorApplication.timeSinceStartup >= deadline) Assert.Fail(failure);
+                yield return null;
+            }
+        }
+
+        private static bool HasFocus(VisualElement field) =>
+            field.panel?.focusController.focusedElement is VisualElement focus &&
+            (focus == field || field.Contains(focus));
 
         [Test] public void SpecificInspectorUsesNativeControlsAndKeepsOverrides()
         {
@@ -235,16 +254,18 @@ namespace SWeetJelly.Editor.Tests
             search.value = "One";
             var row = list.Q<Foldout>("row-0");
             row.value = true;
-            yield return null;
+            yield return WaitFor(() => row.Q<TextField>() != null, "Row title was not created.");
             var title = row.Q<TextField>();
             title.Focus();
-            yield return null;
+            yield return WaitFor(() => HasFocus(title), "Row title did not receive focus.");
             title.value = "Changed";
+            yield return WaitFor(() => target.rows[0].title == "Changed", "Title edit was not applied.");
             list.Refresh();
             Assert.That(row.style.display.value, Is.EqualTo(DisplayStyle.Flex));
             search.Q<TextField>().Focus();
-            for (int i = 0; i < 6; i++) yield return null;
-            Assert.That(row.style.display.value, Is.EqualTo(DisplayStyle.None));
+            yield return WaitFor(() => HasFocus(search), "Search field did not receive focus.");
+            yield return WaitFor(() => row.style.display.value == DisplayStyle.None,
+                "The renamed row stayed visible after focus left it.");
             Assert.That(target.rows[0].title, Is.EqualTo("Changed"));
         }
 
@@ -267,11 +288,30 @@ namespace SWeetJelly.Editor.Tests
             Assert.That(target.references, Is.Empty);
             Assert.That(other != null, Is.True);
             Undo.PerformUndo();
-            yield return null;
             Assert.That(target.references[0], Is.SameAs(other));
-            yield return Press(references.Q<Button>("add-button"));
+            // Submit before the next binding update can rebuild the restored row.
+            Submit(references.Q<Button>("add-button"));
             Assert.That(target.references.Length, Is.EqualTo(2));
+            Assert.That(target.references[0], Is.SameAs(other));
             Assert.That(target.references[1], Is.Null);
+            Assert.That(references.Q<Foldout>("row-1").value, Is.True);
+        }
+
+        [UnityTest] public IEnumerator StaleRemoveDoesNotDeleteTheReplacementRow()
+        {
+            yield return Show();
+            var row = list.Q<Foldout>("row-0");
+            row.value = true;
+            var remove = row.Q<Button>("remove-button");
+            using (var external = new SerializedObject(target))
+            {
+                external.FindProperty("rows").DeleteArrayElementAtIndex(0);
+                external.ApplyModifiedProperties();
+            }
+            Submit(remove);
+            Assert.That(target.rows.Count, Is.EqualTo(1));
+            Assert.That(target.rows[0].title, Is.EqualTo("Two"));
+            Assert.That(list.Q<Foldout>("row-1"), Is.Null);
         }
 
         [UnityTest] public IEnumerator InlineEditorBindsOriginalAndReleasesOnUnlink()
