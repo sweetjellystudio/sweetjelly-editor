@@ -22,6 +22,8 @@ namespace SWeetJelly.Editor
         public override UnityEngine.UIElements.VisualElement CreateInspectorGUI() => NativeInspector.Create(this);
     }
 
+    /// <summary>Legacy IMGUI extension. Use BaseInspector for new custom Inspectors.</summary>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
     public class SweetJellyEditor : UnityEditor.Editor
     {
         private List<Type> nestedClassTypes;

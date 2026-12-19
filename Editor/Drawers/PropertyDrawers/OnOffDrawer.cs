@@ -10,6 +10,11 @@ namespace SWeetJelly.Editor
     {
         private static readonly string[] TOOLBAR_OPTIONS = { "On", "Off" };
 
+        public override UnityEngine.UIElements.VisualElement CreatePropertyGUI(SerializedProperty property)
+        {
+            return NativePropertyControls.Create(property, property.displayName, fieldInfo, true);
+        }
+
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
             EditorGUI.BeginProperty(position, label, property);

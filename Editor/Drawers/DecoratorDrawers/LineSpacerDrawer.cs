@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEditor;
+using UnityEngine.UIElements;
 using SWeetJelly.Editor.Attributes;
 
 namespace SWeetJelly.Editor
@@ -7,6 +8,19 @@ namespace SWeetJelly.Editor
     [CustomPropertyDrawer(typeof(LineSpacerAttribute))]
     public class LineSpacerDrawer : DecoratorDrawer
     {
+        public override VisualElement CreatePropertyGUI() => Create((LineSpacerAttribute)attribute);
+
+        internal static VisualElement Create(LineSpacerAttribute spacer)
+        {
+            var line = new VisualElement();
+            line.style.minHeight = spacer.Height;
+            line.style.borderBottomWidth = 1;
+            line.style.borderBottomColor = Color.gray;
+            if (!string.IsNullOrEmpty(spacer.Title))
+                line.Add(new Label(spacer.Title) { style = { unityFontStyleAndWeight = FontStyle.Bold } });
+            return line;
+        }
+
         public override void OnGUI(Rect position)
         {
             LineSpacerAttribute lineSpacer = (LineSpacerAttribute)attribute;

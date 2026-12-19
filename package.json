@@ -1,6 +1,6 @@
 {
   "name": "com.sweetjelly.editor",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "displayName": "SWeetJelly Editor",
   "description": "This is SWeetJelly Editor",
   "unity": "6000.3",
@@ -17,7 +17,7 @@
   "samples": [
     {
       "displayName": "Inspector Showcase",
-      "description": "Native Inspector attributes, multi-object actions and Undo.",
+      "description": "UI Toolkit Inspectors with searchable lists, inline editing, validation, multi-object actions and Undo.",
       "path": "Samples~/Inspector Showcase"
     }
   ]
